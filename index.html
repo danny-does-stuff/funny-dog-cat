@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>😆 Funny Cats & Dogs! 😆</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      font-family: 'Arial Black', 'Impact', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* ── Floating emoji background ── */
+    #emoji-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .float-emoji {
+      position: absolute;
+      bottom: -60px;
+      animation: floatUp linear infinite;
+      opacity: 0;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg);      opacity: 0; }
+      10%  { opacity: 0.25; }
+      90%  { opacity: 0.25; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Top banner ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px 8px;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(255, 215, 0, 0.4);
+      gap: 2px;
+    }
+
+    .site-title {
+      font-size: clamp(1rem, 4vw, 1.45rem);
+      color: #FFD700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(255,215,0,0.55);
+      font-family: Impact, 'Arial Black', sans-serif;
+    }
+
+    .scroll-tagline {
+      font-size: clamp(0.7rem, 2.5vw, 0.88rem);
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-family: 'Arial Black', sans-serif;
+      animation: pulse-text 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse-text {
+      0%, 100% { opacity: 0.55; }
+      50%       { opacity: 1; color: #FFD700; }
+    }
+
+    /* ── Scroll feed ── */
+    #feed {
+      position: relative;
+      z-index: 10;
+      height: 100vh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+    }
+    #feed::-webkit-scrollbar { display: none; }
+
+    /* ── Each card ── */
+    .meme-card {
+      height: 100vh;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 76px;
+      padding-bottom: 16px;
+      position: relative;
+    }
+
+    .card-inner {
+      width: min(92vw, 480px);
+      background: #111;
+      border: 2px solid rgba(255, 215, 0, 0.25);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      position: relative;
+    }
+
+    /* top meme caption */
+    .caption-top {
+      background: #000;
+      color: #fff;
+      text-align: center;
+      padding: 10px 14px 6px;
+      font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+      font-family: Impact, 'Arial Black', sans-serif;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #FFD700;
+      border-bottom: 2px solid #FFD700;
+    }
+
+    /* image / gif area */
+    .media-wrap {
+      width: 100%;
+      min-height: 200px;
+      max-height: calc(100vh - 230px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0a;
+      overflow: hidden;
+    }
+    .media-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* bottom caption */
+    .caption-bot {
+      background: #000;
+      color: #FFD700;
+      text-align: center;
+      padding: 8px 14px 10px;
+      font-size: clamp(0.85rem, 2.5vw, 1rem);
+      font-family: Impact, 'Arial Black', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-top: 2px solid #FFD700;
+    }
+
+    /* loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 48px; height: 48px;
+      border: 5px solid rgba(255,215,0,0.2);
+      border-top-color: #FFD700;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* badge: CAT GIF / DOG GIF */
+    .badge {
+      position: absolute;
+      top: 8px; right: 10px;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid #FFD700;
+      color: #FFD700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+    }
+
+    /* scroll hint arrow */
+    .scroll-hint {
+      margin-top: 12px;
+      color: rgba(255,255,255,0.3);
+      font-size: 1.5rem;
+      animation: bounce 1.8s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(8px); }
+    }
+
+    /* error state */
+    .error-state {
+      padding: 40px;
+      text-align: center;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="emoji-bg"></div>
+
+  <header>
+    <div class="site-title">😸 Funny Cats &amp; Dogs 🐶</div>
+    <div class="scroll-tagline">👇 Scroll down for more 👇</div>
+  </header>
+
+  <div id="feed"></div>
+
+<script>
+// ── Floating emoji background ──────────────────────────────────────
+(function () {
+  const bg = document.getElementById('emoji-bg');
+  const emojis = ['😆','😂','🤣','😹','😸','🐾','😄','🤪','😝','😜','🐶','🐱'];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('span');
+    el.className = 'float-emoji';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.cssText = `
+      left: ${Math.random() * 100}%;
+      font-size: ${1 + Math.random() * 2.2}rem;
+      animation-duration: ${8 + Math.random() * 18}s;
+      animation-delay: ${-Math.random() * 25}s;
+    `;
+    bg.appendChild(el);
+  }
+})();
+
+// ── Meme captions ──────────────────────────────────────────────────
+const CAPTIONS = {
+  cat: [
+    { top: 'Me at 3am',             bot: 'looking for snacks 🌙' },
+    { top: 'My face when',          bot: 'someone touches my food 😾' },
+    { top: 'This is my house now',  bot: 'you just live here 🏠' },
+    { top: 'Working from home',     bot: 'my cat is "helping" me type 😸' },
+    { top: '5 more minutes',        bot: 'said every cat ever 😴' },
+    { top: 'That look when',        bot: 'the treat bag rattles 🎉' },
+    { top: 'Mondays be like',       bot: 'nope. going back to bed. 🛏️' },
+    { top: 'I was not doing that',  bot: 'you saw nothing 😇' },
+    { top: 'Permission to exist?',  bot: 'denied. move. 😼' },
+    { top: 'When the homework',     bot: 'can wait just a little longer 📚' },
+  ],
+  dog: [
+    { top: 'Did someone say',       bot: 'W-A-L-K-I-E-S?!? 🎾' },
+    { top: 'This is fine',          bot: 'everything is totally fine 🔥' },
+    { top: 'When you get home',     bot: 'and your dog greets you 🥳' },
+    { top: 'I am a good boy',       bot: 'I deserve ALL the treats 🦴' },
+    { top: 'Zoomies o\'clock',      bot: 'no reason. just zooming. 💨' },
+    { top: 'The suspect',           bot: 'claims he did nothing wrong 🐶' },
+    { top: 'Ball?',                 bot: 'BALL!!! BALL!!! BALL!!! 🏈' },
+    { top: 'My face when',          bot: 'someone opens the fridge 🧀' },
+    { top: 'I help',                bot: 'you\'re welcome 🐾' },
+    { top: 'Waiting for dad',       bot: 'for exactly 47 years 😭' },
+  ],
+};
+
+// Alternate cat / dog so each scroll mixes them up
+let turnIndex = 0;
+function nextCategory() {
+  const cats = ['cat','dog'];
+  // randomise but alternate loosely
+  const cat = cats[turnIndex % 2];
+  turnIndex++;
+  return cat;
+}
+
+function getCaption(category) {
+  const list = CAPTIONS[category];
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// ── Fetch GIF URLs ─────────────────────────────────────────────────
+async function getCatGif() {
+  return `https://cataas.com/cat/gif?t=${Date.now()}`;
+}
+
+async function getDogGif() {
+  try {
+    const r = await fetch('https://api.thedogapi.com/v1/images/search?mime_types=gif&limit=1');
+    const d = await r.json();
+    return d[0]?.url ?? null;
+  } catch { return null; }
+}
+
+async function fetchMedia(category) {
+  return category === 'cat' ? getCatGif() : getDogGif();
+}
+
+// ── Build a card ──────────────────────────────────────────────────
+async function buildCard() {
+  const category = nextCategory();
+  const cap  = getCaption(category);
+  const icon = category === 'cat' ? '😸' : '🐶';
+
+  const card = document.createElement('div');
+  card.className = 'meme-card';
+
+  const inner = document.createElement('div');
+  inner.className = 'card-inner';
+
+  // badge
+  const badge = document.createElement('div');
+  badge.className = 'badge';
+  badge.textContent = `${icon} ${category.toUpperCase()} GIF`;
+  inner.appendChild(badge);
+
+  // top caption
+  const topEl = document.createElement('div');
+  topEl.className = 'caption-top';
+  topEl.textContent = cap.top;
+  inner.appendChild(topEl);
+
+  // media wrap + spinner
+  const wrap = document.createElement('div');
+  wrap.className = 'media-wrap';
+  const spinner = document.createElement('div');
+  spinner.className = 'spinner';
+  wrap.appendChild(spinner);
+  inner.appendChild(wrap);
+
+  // bottom caption
+  const botEl = document.createElement('div');
+  botEl.className = 'caption-bot';
+  botEl.textContent = cap.bot;
+  inner.appendChild(botEl);
+
+  card.appendChild(inner);
+
+  // scroll arrow
+  const hint = document.createElement('div');
+  hint.className = 'scroll-hint';
+  hint.textContent = '▼';
+  card.appendChild(hint);
+
+  // fetch image async
+  const url = await fetchMedia(category);
+  spinner.remove();
+
+  if (url) {
+    const img = document.createElement('img');
+    img.alt = `Funny ${category} GIF`;
+    img.loading = 'lazy';
+    img.src = url;
+    img.onerror = () => img.replaceWith(makeError(icon));
+    wrap.appendChild(img);
+  } else {
+    wrap.appendChild(makeError(icon));
+  }
+
+  return card;
+}
+
+function makeError(icon) {
+  const d = document.createElement('div');
+  d.className = 'error-state';
+  d.innerHTML = `<div style="font-size:4rem">${icon}</div>
+    <p style="margin-top:10px">Couldn't load GIF — scroll for the next one!</p>`;
+  return d;
+}
+
+// ── Feed management ───────────────────────────────────────────────
+let busy = false;
+const feed = document.getElementById('feed');
+
+async function addCard() {
+  if (busy) return;
+  busy = true;
+  const card = await buildCard();
+  feed.appendChild(card);
+  lazyObserver.observe(card);
+  busy = false;
+}
+
+const lazyObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const cards = feed.querySelectorAll('.meme-card');
+    if (e.target === cards[cards.length - 1]) addCard();
+  });
+}, { threshold: 0.4 });
+
+// seed 3 cards on load
+(async () => {
+  await addCard();
+  await addCard();
+  await addCard();
+})();
+</script>
+</body>
+</html>
